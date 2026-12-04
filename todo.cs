@@ -3,22 +3,23 @@ using Microsoft.AspNetCore.Mvc;
 
 var app = WebApplication.Create(args);
 
-app.MapPost("/todo", ([FromForm] string todo) 
+app.MapPost("/todo", ([FromForm] string todo)
   => Results.Text($"<li>{todo}</li>", "text/html"));
 
 app.MapGet("/", () => Results.Content(
 """
-  <form 
+  <input id="todo-input" type="text" name="todo">
+  <button
     hx-post="/todo" 
-    hx-target="#items" 
+    hx-include="#todo-input"
+    hx-target="#todos" 
     hx-swap="beforeend"
-    hx-on::after-request="this.reset()">
-    <input name="todo">
-    <button>Add</button>
-  </form>
+    hx-on:htmx:after:request="document.getElementById('todo-input').value = ''">
+    Add
+  </button>
 
-  <ul id="items"></ul>
-  <script src="https://unpkg.com/htmx.org@2.0.7"></script>
+  <ul id="todos"></ul>
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@4.0.2/dist/htmx.min.js"></script>
 """, "text/html"));
 
 app.Run();
